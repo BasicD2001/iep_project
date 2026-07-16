@@ -1,0 +1,7 @@
+Flask==3.0.3
+flask-jwt-extended==4.6.0
+pymongo==4.8.0
+redis==5.0.8
+gunicorn==22.0.0
+web3==6.5.0
+eth-typing<5

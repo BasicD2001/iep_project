@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iep-config
+  namespace: iep
+data:
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  MYSQL_DATABASE: iep_auth
+  MYSQL_USER: iep
+
+  MONGO_URI: mongodb://mongo:27017
+  MONGO_DATABASE: iep_fund
+
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+
+  ROLES_FIELD: role
+  EMPLOYEE_ROLE: employee
+  DIRECTOR_ROLE: director
+
+  BLOCKCHAIN_ENABLED: "true"
+  PROVIDER_URL: http://ganache:8545

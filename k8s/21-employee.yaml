@@ -1,0 +1,56 @@
+# Three replicas per the project spec, so employee requests stay available
+# and can be handled in parallel.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee
+  namespace: iep
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: employee
+  template:
+    metadata:
+      labels:
+        app: employee
+    spec:
+      containers:
+        - name: employee
+          image: iep-employee:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5001
+          envFrom:
+            - configMapRef:
+                name: iep-config
+            - secretRef:
+                name: iep-secrets
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5001
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: employee
+  namespace: iep
+spec:
+  selector:
+    app: employee
+  ports:
+    - port: 5001
+      targetPort: 5001

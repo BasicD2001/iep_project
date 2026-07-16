@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: authentication
+  namespace: iep
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: authentication
+  template:
+    metadata:
+      labels:
+        app: authentication
+    spec:
+      containers:
+        - name: authentication
+          image: iep-authentication:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: iep-config
+            - secretRef:
+                name: iep-secrets
+          # The app blocks at startup waiting out MySQL (up to ~2 minutes on
+          # a cold datastore), so gunicorn won't even bind to the port yet;
+          # the startupProbe's own budget covers that instead of leaving it
+          # to liveness/readiness, which would otherwise kill the container
+          # mid-wait and restart it in a loop.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: authentication
+  namespace: iep
+spec:
+  selector:
+    app: authentication
+  ports:
+    - port: 5000
+      targetPort: 5000

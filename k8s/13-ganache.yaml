@@ -1,0 +1,41 @@
+# Ethereum simulator backing the voting feature. No persistent storage --
+# the chain is meant to be disposable, matching Ganache's role as a test
+# network rather than a production one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ganache
+  namespace: iep
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ganache
+  template:
+    metadata:
+      labels:
+        app: ganache
+    spec:
+      containers:
+        - name: ganache
+          image: trufflesuite/ganache-cli:latest
+          args: ["--host", "0.0.0.0", "--port", "8545", "--deterministic", "--accounts", "10"]
+          ports:
+            - containerPort: 8545
+          readinessProbe:
+            tcpSocket:
+              port: 8545
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ganache
+  namespace: iep
+spec:
+  selector:
+    app: ganache
+  ports:
+    - port: 8545
+      targetPort: 8545
